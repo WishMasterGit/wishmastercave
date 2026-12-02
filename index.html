@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--app:head-->
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" href="/images/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192x192.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <script src="/theme.js"></script>
+    <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+    <div class="scanlines"></div>
+
+    <div class="app-container">
+        <header class="buffer-bar glow-text">
+            <div id="tab-container" class="tabs-left"></div>
+            <button type="button" class="tab-overflow-btn" id="tab-overflow-btn" aria-label="More buffers"></button>
+            <div class="widgets-right">
+                <button type="button" class="widget widget-green" id="telescope-widget" aria-label="Search"><i class="fas fa-search"></i></button>
+                <div class="widget widget-blue"><i class="fas fa-wifi"></i> ONLINE</div>
+                <div class="widget widget-purple"><i class="fas fa-clock"></i> <span id="clock-widget"></span></div>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <aside class="nvim-tree" id="nvim-tree">
+                <div class="tree-header"><i class="fas fa-project-diagram"></i> Explorer</div>
+                <div id="file-list-container"><!--app:tree--></div>
+                <button type="button" class="tree-hint" id="tree-search"><i class="fas fa-search"></i> Search <span class="tree-hint-key">/</span></button>
+
+                <div id="mobile-cmd-wrapper">
+                    <span class="mobile-cmd-prompt">&#10095;</span>
+                    <input type="text" id="mobile-cmd-input" placeholder="Enter cmd..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command">
+                    <button type="button" id="mobile-cmd-btn" aria-label="Run command"><i class="fas fa-arrow-right"></i></button>
+                </div>
+
+                <div class="tree-header tree-header-links">Links</div>
+                <div id="link-list-container"><!--app:links--></div>
+            </aside>
+
+            <main class="editor-container">
+                <div class="content-scroll" id="scroll-container" tabindex="0">
+                    <article id="markdown-output" class="markdown-body glow-text"><!--app:content--></article>
+                    <div class="eob">~</div>
+                </div>
+            </main>
+        </div>
+
+        <footer class="status-line">
+            <div class="status-group">
+                <div class="segment mode-normal" id="mode-segment">NORMAL</div>
+                <a class="segment seg-dark" id="git-branch" target="_blank" rel="noopener noreferrer"><i class="fas fa-code-branch"></i> <span></span></a>
+                <button type="button" class="segment seg-dark" id="theme-switch" aria-label="Next theme"><i class="fas fa-palette"></i> <span id="theme-name"></span></button>
+                <div class="segment seg-light" id="status-filename"><!--app:filename--></div>
+            </div>
+            <div class="status-group">
+                <div class="segment seg-light">markdown</div>
+                <div class="segment seg-dark" id="status-percent">TOP</div>
+            </div>
+        </footer>
+
+        <div class="cmd-bar">
+            <span id="cmd-display">:help</span>
+            <input type="text" id="cmd-input" class="cmd-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command line">
+        </div>
+    </div>
+    <button type="button" class="mobile-toggle mobile-search" id="mobile-search" aria-label="Search"><i class="fas fa-search"></i></button>
+    <button type="button" class="mobile-toggle" id="mobile-tree" aria-label="Files"><i class="fas fa-bars"></i></button>
+</body>
+</html>
