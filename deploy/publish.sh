@@ -46,12 +46,12 @@ echo "==> Extracting"
 systemd-run "${sandbox[@]}" "${no_net[@]}" /usr/bin/tar -x --no-same-owner -f - < "$tarball"
 
 echo "==> Installing dependencies (lockfile only, no install scripts)"
-systemd-run "${sandbox[@]}" "${no_suid[@]}" "${fetch_net[@]}" /usr/bin/npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+systemd-run "${sandbox[@]}" "${no_suid[@]}" "${fetch_net[@]}" /usr/bin/npm ci --ignore-scripts --no-audit --no-fund
 
 echo "==> Generating"
-systemd-run "${sandbox[@]}" "${no_suid[@]}" "${no_net[@]}" "$WORK/src/node_modules/.bin/hexo" generate --silent
+systemd-run "${sandbox[@]}" "${no_suid[@]}" "${no_net[@]}" /usr/bin/npm run --silent build
 
-out=$WORK/src/public
+out=$WORK/src/dist
 echo "==> Checking output"
 [[ -f $out/index.html ]] || { echo "no index.html in build" >&2; exit 1; }
 files=$(find "$out" -type f | wc -l)
