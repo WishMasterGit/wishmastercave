@@ -17,8 +17,9 @@ install -m 644 wishmastercave-web.service /etc/systemd/system/wishmastercave-web
 install -m 755 publish.sh /usr/local/sbin/wishmastercave-publish
 
 # Security updates replace the binary, and the masked stock unit will not restart ours.
+install -m 755 restart-if-upgraded.sh /usr/local/sbin/wishmastercave-restart-if-upgraded
 cat > /etc/apt/apt.conf.d/90wishmastercave-web <<'CONF'
-DPkg::Post-Invoke { "systemctl try-restart wishmastercave-web.service || true"; };
+DPkg::Post-Invoke { "/usr/local/sbin/wishmastercave-restart-if-upgraded"; };
 CONF
 
 systemctl daemon-reload
