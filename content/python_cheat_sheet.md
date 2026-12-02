@@ -1,6 +1,6 @@
 ---
 title: Python cheat sheet
-date: 2018-27-02 18:39:00
+date: 2018-02-27 18:39:00
 tags: programming
 ---
 

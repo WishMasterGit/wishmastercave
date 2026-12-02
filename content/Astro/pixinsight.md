@@ -1,6 +1,6 @@
 ---
 title: Pixinsight tricks
-date: 08-25-2025
+date: 2025-08-25
 tags: astro
 ---
 ## Image integration tricks

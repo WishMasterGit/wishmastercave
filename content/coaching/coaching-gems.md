@@ -1,6 +1,6 @@
 ---
 title: Coaching Gems
-date: 2020-17-06 14:00:00
+date: 2020-06-17 14:00:00
 tags: coaching
 ---
 
