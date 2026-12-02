@@ -1,0 +1,150 @@
+:root {
+    /* --- TOKYO NIGHT PALETTE --- */
+    --bg: #24283b;
+    --bg-dark: #1f2335;
+    --fg: #c0caf5;
+    --comment: #565f89;
+    --blue: #7aa2f7;
+    --cyan: #7dcfff;
+    --purple: #bb9af7;
+    --orange: #ff9e64;
+    --yellow: #e0af68;
+    --green: #9ece6a;
+    --red: #f7768e;
+    --magenta: #ff007c;
+    --line-nr: #3b4261;
+    --selection: #2e3c64;
+    --status-bg: #16161e;
+    --border: #111;
+    --badge-fg: #1a1b26;
+    --seg-bg: #3b4261;
+    --hover-bg: rgba(255,255,255,0.03);
+    --shadow: rgba(0,0,0,0.4);
+
+    --h1: var(--green);
+    --h2: var(--purple);
+    --h3: var(--cyan);
+
+    /* --- DIMENSIONS --- */
+    --header-h: 36px;
+    --footer-h: 24px;
+    --cmd-h: 28px;
+    --font-size: 14px;
+    --line-height: 24px;
+}
+
+/* --- GRUVBOX THEME --- */
+[data-theme="gruvbox"] {
+    --bg: #282828;
+    --bg-dark: #1d2021;
+    --fg: #ebdbb2;
+    --comment: #928374;
+    --blue: #83a598;
+    --cyan: #8ec07c;
+    --purple: #d3869b;
+    --orange: #fe8019;
+    --yellow: #fabd2f;
+    --green: #b8bb26;
+    --red: #fb4934;
+    --magenta: #d3869b;
+    --line-nr: #504945;
+    --selection: #504945;
+    --status-bg: #32302f;
+    --border: #181818;
+    --badge-fg: #1d2021;
+    --seg-bg: #504945;
+    --h1: var(--green);
+    --h2: var(--orange);
+    --h3: var(--yellow);
+}
+
+/* --- DRACULA THEME (Vampire) --- */
+[data-theme="dracula"] {
+    --bg: #282a36;
+    --bg-dark: #21222c;
+    --fg: #f8f8f2;
+    --comment: #6272a4;
+    --blue: #8be9fd;
+    --cyan: #8be9fd;
+    --purple: #bd93f9;
+    --orange: #ffb86c;
+    --yellow: #f1fa8c;
+    --green: #50fa7b;
+    --red: #ff5555;
+    --magenta: #ff79c6;
+    --line-nr: #44475a;
+    --selection: #44475a;
+    --status-bg: #191a21;
+    --border: #191a21;
+    --badge-fg: #21222c;
+    --seg-bg: #44475a;
+    --h1: var(--green);
+    --h2: var(--purple);
+    --h3: var(--magenta);
+}
+
+/* --- CYBERPUNK THEME --- */
+[data-theme="cyberpunk"] {
+    --bg: #050505;
+    --bg-dark: #000000;
+    --fg: #e0e0e0;
+    --comment: #5e5e5e;
+    --blue: #00f3ff;
+    --cyan: #00f3ff;
+    --purple: #bc13fe;
+    --orange: #ff9e00;
+    --yellow: #f7f700;
+    --green: #00ff9f;
+    --red: #ff0055;
+    --magenta: #ff0099;
+    --line-nr: #333333;
+    --selection: #222222;
+    --status-bg: #111111;
+    --border: #000;
+    --badge-fg: #000;
+    --seg-bg: #222;
+    --h1: var(--green);
+    --h2: var(--cyan);
+    --h3: var(--purple);
+}
+
+[data-theme="latte"] {
+    --bg: #eff1f5;
+    --bg-dark: #e6e9ef;
+    --fg: #4c4f69;
+    --comment: #7c7f93;
+    --blue: #1e66f5;
+    --cyan: #179299;
+    --purple: #8839ef;
+    --orange: #fe640b;
+    --yellow: #df8e1d;
+    --green: #40a02b;
+    --red: #d20f39;
+    --magenta: #ea76cb;
+    --line-nr: #bcc0cc;
+    --selection: #ccd0da;
+    --status-bg: #dce0e8;
+    --border: #ccd0da;
+    --badge-fg: #eff1f5;
+    --seg-bg: #ccd0da;
+    --hover-bg: rgba(0,0,0,0.04);
+    --shadow: rgba(0,0,0,0.12);
+    --h1: var(--green);
+    --h2: var(--purple);
+    --h3: var(--blue);
+}
+
+/* --- CODE TOKENS (Shiki css-variables theme) --- */
+:root {
+    --shiki-foreground: var(--fg);
+    --shiki-background: var(--bg-dark);
+    --shiki-token-constant: var(--orange);
+    --shiki-token-string: var(--green);
+    --shiki-token-string-expression: var(--green);
+    --shiki-token-comment: var(--comment);
+    --shiki-token-keyword: var(--purple);
+    --shiki-token-parameter: var(--yellow);
+    --shiki-token-function: var(--blue);
+    --shiki-token-punctuation: var(--cyan);
+    --shiki-token-link: var(--cyan);
+}
