@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { after, describe, test } from 'node:test'
+import { Settings, exporter, importer } from '@coderline/alphatab/core'
 import { loadContent, pageUrl, parseDate, parseFrontmatter } from './content.js'
 import legacyRedirects from './legacy-redirects.json' with { type: 'json' }
 import { siteViews } from './plugin.js'
@@ -68,10 +69,44 @@ describe('rendering', () => {
   })
 })
 
+describe('guitar pro', () => {
+  let dir
+
+  after(() => rm(dir, { recursive: true, force: true }))
+
+  test('scores become pages and can be embedded in notes', async () => {
+    dir = await mkdtemp(path.join(tmpdir(), 'wmc-scores-'))
+    await mkdir(path.join(dir, 'tabs', 'riffs'), { recursive: true })
+    await writeFile(path.join(dir, 'tabs', 'riffs', 'cave riff.gp'), guitarPro('\\title "Cave Riff" \\artist "WishMaster" \\track "Lead" :4 0.6 3.6 5.6 0.5'))
+    await writeFile(path.join(dir, 'tabs', 'riffs.md'), '---\ntitle: Riffs\ndate: 2026-12-01\n---\n![riff](cave%20riff.gp)')
+    await writeFile(path.join(dir, 'tabs', 'broken.gp5'), 'not a score')
+
+    await assert.rejects(loadContent(dir, { warn: () => {} }), /tabs\/broken\.gp5: not a readable Guitar Pro file/)
+    await rm(path.join(dir, 'tabs', 'broken.gp5'))
+
+    const { pages, assets } = await loadContent(dir, { warn: () => {} })
+    const [note, score] = pages
+    assert.deepEqual(assets, ['tabs/riffs/cave riff.gp'])
+    assert.deepEqual(pages.map((page) => [page.kind, page.url]), [['note', '/tabs/riffs/'], ['score', '/tabs/riffs/cave riff/']])
+    assert.equal(score.title, 'Cave Riff')
+    assert.equal(score.date, null)
+    assert.equal(score.byline, 'WishMaster')
+    assert.match(score.text, /Lead/)
+    assert.match(score.html, /<div class="score" data-src="\/tabs\/riffs\/cave%20riff\.gp">/)
+    assert.match(note.html, /^<div class="score" data-src="\/tabs\/riffs\/cave%20riff\.gp">/)
+    assert.equal(siteViews(pages).get('/tabs/riffs/').filename, 'tabs/riffs.md')
+  })
+})
+
 describe('site', () => {
-  test('a page and a folder cannot share a URL', () => {
-    const page = (file) => ({ file, url: pageUrl(file), title: file, date: '2020-01-01', tags: [], folder: path.posix.dirname(file).replace(/^\.$/, ''), html: '', text: '' })
-    assert.throws(() => siteViews([page('DIY.md'), page('DIY/a.md')]), /DIY\.md: \/DIY\/ is also a folder/)
+  const page = (file) => ({ kind: 'note', file, url: pageUrl(file), title: file, date: '2020-01-01', tags: [], folder: path.posix.dirname(file).replace(/^\.$/, ''), html: '', text: '' })
+
+  test('a note takes the URL of the folder named after it', () => {
+    assert.equal(siteViews([page('DIY.md'), page('DIY/a.md')]).get('/DIY/').filename, 'DIY.md')
+  })
+
+  test('two files cannot share a URL', () => {
+    assert.throws(() => siteViews([page('song.md'), { ...page('song.gp'), kind: 'score' }]), /song\.gp: \/song\/ is also the URL of song\.md/)
   })
 
   test('every legacy Hexo post URL redirects to an existing note', () => {
@@ -83,3 +118,10 @@ describe('site', () => {
     assert.equal(Object.values(legacyRedirects).filter((to) => to !== '/').length, 25)
   })
 })
+
+function guitarPro(tex) {
+  const settings = new Settings()
+  const reader = new importer.AlphaTexImporter()
+  reader.initFromString(tex, settings)
+  return new exporter.Gp7Exporter().export(reader.readScore(), settings)
+}

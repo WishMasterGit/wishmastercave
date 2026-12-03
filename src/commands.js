@@ -88,7 +88,7 @@ function helpHtml() {
 
 function sqlHelpHtml() {
   return `<h1>DuckDB SQL console</h1>
-<p>Table <code>pages</code>: path, file, title, date, folder, tags, word_count, content.</p>
+<p>Table <code>pages</code>: path, file, kind (note or score), title, date, folder, tags, word_count, content.</p>
 <ul>
 <li><code>:sql SELECT title, word_count FROM pages ORDER BY word_count DESC</code></li>
 <li><code>:sql SELECT folder, count(*) FROM pages GROUP BY ALL</code></li>

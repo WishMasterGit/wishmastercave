@@ -67,7 +67,7 @@ function pageItems(pages) {
     section: 'Notes',
     label: page.title,
     desc: page.file,
-    icon: 'fab fa-markdown',
+    icon: page.kind === 'score' ? 'fas fa-guitar' : 'fab fa-markdown',
     color: 'var(--green)',
     searchText: `${page.title} ${page.file} ${page.tags.join(' ')}`.toLowerCase(),
     url: page.url,

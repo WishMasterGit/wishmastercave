@@ -211,12 +211,16 @@ body {
     margin: 0 auto;
 }
 
-.markdown-body * {
+.markdown-body *:where(:not(.score-view, .score-view *)) {
     font-size: var(--font-size) !important;
     line-height: var(--line-height) !important;
     margin: 0;
     padding: 0;
     font-weight: normal;
+}
+
+.markdown-body :is(.fas, .fa-solid) {
+    font-weight: 900;
 }
 
 .markdown-body i {
@@ -1421,4 +1425,91 @@ a.segment {
 
 .markdown-body .progress {
     color: var(--yellow);
+}
+
+.markdown-body .score {
+    margin: 16px 0;
+    border: 1px solid var(--line-nr);
+}
+
+.markdown-body .score-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--line-nr);
+}
+
+.markdown-body .score-status {
+    margin: 0;
+    padding: 4px 8px;
+    color: var(--comment);
+}
+
+.markdown-body .score-toolbar .score-status {
+    padding: 0;
+    margin-left: auto;
+}
+
+.markdown-body .score-toolbar button,
+.markdown-body .score-toolbar select,
+.markdown-body .score-toolbar a {
+    height: 24px;
+    min-width: 28px;
+    padding: 0 6px;
+    border: 1px solid var(--line-nr);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    line-height: 22px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.markdown-body .score-toolbar button:hover:not(:disabled),
+.markdown-body .score-toolbar a:hover,
+.markdown-body .score-toolbar button[aria-pressed="true"] {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+.markdown-body .score-toolbar button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.markdown-body .score-time {
+    min-width: 92px;
+    color: var(--comment);
+    font-variant-numeric: tabular-nums;
+}
+
+.markdown-body .score-view {
+    isolation: isolate;
+    padding: 8px 0;
+}
+
+.score .at-cursor-bar {
+    background: var(--selection);
+    opacity: 0.6;
+}
+
+.score .at-cursor-beat {
+    background: var(--blue);
+    width: 2px;
+}
+
+.score .at-selection div {
+    background: var(--selection);
+}
+
+.score .at-highlight * {
+    fill: var(--blue);
+    stroke: var(--blue);
 }

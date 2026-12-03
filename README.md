@@ -22,8 +22,14 @@ Text...
 - `tags` is optional: one value or a list.
 - Images and other files go in a folder named after the post (`content/DIY/mini_water_fountain/`). Reference them by bare file name.
 - Link to another note by its relative `.md` path, e.g. `[docker](../docker.md)`.
-- Folders become sections in the file tree and get their own index page.
+- Folders become sections in the file tree and get their own index page, unless a note has the folder's name (`DIY.md` next to `DIY/`); then the note is the index.
 - Font Awesome icons work inline: `:fab fa-github:`.
+
+### Guitar Pro
+
+Drop a Guitar Pro file (`.gp`, `.gpx`, `.gp5`, `.gp4`, `.gp3`) anywhere under `content/` and it becomes a page rendered by [alphaTab](https://alphatab.net), with playback, track and speed controls: `content/tabs/riff.gp5` is served at `/tabs/riff/`. Title, artist and track names come from the file itself, so it needs no frontmatter. Scores have no date and are listed after dated notes.
+
+To show a score inside a note, embed it like an image: `![riff](riff.gp5)`, with the file in the note's folder.
 
 ## Commands
 
@@ -43,8 +49,8 @@ npm test
 | `public/` | Files copied as-is (`/assets/…`, favicons) |
 | `site.config.js` | Title, links, start screen, themes |
 | `index.html` | Page shell, filled in for every page at build time |
-| `build/` | Vite plugin: markdown rendering, page generation, legacy redirects |
-| `src/` | Browser code: buffers, file tree, Telescope, `:` commands, DuckDB console |
+| `build/` | Vite plugin: markdown and Guitar Pro pages, page generation, legacy redirects |
+| `src/` | Browser code: buffers, file tree, Telescope, `:` commands, DuckDB console, score player |
 
 Old Hexo URLs (`/2020/06/11/DIY/mini_water_fountain/`) redirect via `build/legacy-redirects.json`. Renaming a note that appears there fails the build until the map is updated.
 
@@ -55,4 +61,4 @@ Old Hexo URLs (`/2020/06/11/DIY/mini_water_fountain/`) redirect via `build/legac
 
 ## Credits
 
-The UI started as a copy of [neovim-web](https://github.com/vojay-dev/neovim-web) by Volker Janz (MIT, see `LICENSES/neovim-web.txt`) and has since diverged.
+The UI started as a copy of [neovim-web](https://github.com/vojay-dev/neovim-web) by Volker Janz (MIT, see `LICENSES/neovim-web.txt`) and has since diverged. Scores are rendered by [alphaTab](https://alphatab.net) (MPL-2.0), whose attribution in the rendered score must stay visible.

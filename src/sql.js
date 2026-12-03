@@ -32,6 +32,7 @@ async function openDatabase(onProgress) {
   const rows = (await loadManifest()).map((page) => ({
     path: page.url,
     file: page.file,
+    kind: page.kind,
     title: page.title,
     date: page.date,
     folder: page.folder,

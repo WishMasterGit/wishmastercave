@@ -3,6 +3,8 @@ import { escapeHtml } from './content.js'
 
 const ICON_COLORS = ['var(--blue)', 'var(--purple)', 'var(--yellow)', 'var(--green)', 'var(--red)', 'var(--cyan)', 'var(--orange)', 'var(--magenta)']
 const PLACEHOLDERS = ['head', 'tree', 'links', 'content', 'filename']
+const KIND_ICONS = { note: 'fab fa-markdown', score: 'fas fa-guitar' }
+const KIND_LABELS = { note: 'note', score: 'guitar pro' }
 
 export function postView(page, site, pages) {
   return {
@@ -113,16 +115,22 @@ function renderHead(view, site) {
 }
 
 function renderPost(page) {
-  const tags = page.tags.map((tag) => `<span class="page-tag">#${escapeHtml(tag)}</span>`).join(' ')
+  const meta = [
+    page.date && `<span><i class="far fa-calendar"></i> <time datetime="${page.date}">${page.date}</time></span>`,
+    page.byline && `<span><i class="fas fa-user"></i> ${escapeHtml(page.byline)}</span>`,
+    breadcrumb(page.file),
+    ...page.tags.map((tag) => `<span class="page-tag">#${escapeHtml(tag)}</span>`),
+  ]
   return `<h1>${escapeHtml(page.title)}</h1>
-<p class="page-meta"><span><i class="far fa-calendar"></i> <time datetime="${page.date}">${page.date}</time></span> ${breadcrumb(page.file)} ${tags}</p>
+<p class="page-meta">${meta.filter(Boolean).join(' ')}</p>
 ${page.html}`
 }
 
 function renderList(heading, intro, pages, { showFolder }) {
   const items = pages.map((page) => {
     const folder = showFolder && page.folder ? ` <a class="post-folder" href="/${escapeHtml(page.folder)}/">${escapeHtml(page.folder)}/</a>` : ''
-    return `<li><time class="post-date" datetime="${page.date}">${page.date}</time> <a href="${escapeHtml(page.url)}">${escapeHtml(page.title)}</a>${folder}</li>`
+    const date = page.date ? `<time class="post-date" datetime="${page.date}">${page.date}</time>` : `<span class="post-date">${KIND_LABELS[page.kind]}</span>`
+    return `<li>${date} <a href="${escapeHtml(page.url)}">${escapeHtml(page.title)}</a>${folder}</li>`
   })
   return `<h1>${escapeHtml(heading)}</h1>
 ${intro}
@@ -167,7 +175,7 @@ function renderNode(node, currentUrl) {
   const files = [...node.pages].sort((a, b) => byName(path.posix.basename(a.file), path.posix.basename(b.file))).map((page) => {
     const current = page.url === currentUrl ? ' active" aria-current="page' : ''
     const name = path.posix.basename(page.file)
-    return `<a class="file-node${current}" href="${escapeHtml(page.url)}" title="${escapeHtml(page.title)}"><i class="fab fa-markdown" style="color: ${iconColor(name)}"></i>${escapeHtml(name)}</a>`
+    return `<a class="file-node${current}" href="${escapeHtml(page.url)}" title="${escapeHtml(page.title)}"><i class="${KIND_ICONS[page.kind]}" style="color: ${iconColor(name)}"></i>${escapeHtml(name)}</a>`
   })
   return folders.join('') + files.join('')
 }

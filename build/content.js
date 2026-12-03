@@ -2,23 +2,23 @@ import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { Marked } from 'marked'
 import { createCssVariablesTheme, createHighlighter } from 'shiki'
+import { SCORE_FILE, readScore } from './score.js'
 
 const LANGUAGES = [
   'shellscript', 'powershell', 'json', 'yaml', 'toml', 'ini', 'xml', 'html', 'css',
   'javascript', 'typescript', 'python', 'fsharp', 'csharp', 'haxe', 'sql', 'dockerfile', 'markdown',
 ]
 const PLAIN_LANGUAGES = new Set(['text', 'txt', 'plain', 'url'])
-const codeTheme =createCssVariablesTheme({ name: 'nvim', variablePrefix: '--shiki-', fontStyle: true })
+const codeTheme = createCssVariablesTheme({ name: 'nvim', variablePrefix: '--shiki-', fontStyle: true })
 let highlighterPromise
 
 export async function loadContent(contentDir, { warn = console.warn } = {}) {
   const files = await listFiles(contentDir)
   const markdown = createMarkdown(await loadHighlighter(), warn)
-  const pages = await Promise.all(files.filter(isMarkdown).map(async (file) => {
-    const source = await readFile(path.join(contentDir, file), 'utf8')
-    return buildPage(file, source, markdown)
-  }))
-  pages.sort((a, b) => b.date.localeCompare(a.date) || a.file.localeCompare(b.file))
+  const notes = files.filter(isMarkdown).map(async (file) => buildPage(file, await readFile(path.join(contentDir, file), 'utf8'), markdown))
+  const scores = files.filter(isScore).map(async (file) => buildScorePage(file, readScore(file, await readFile(path.join(contentDir, file)))))
+  const pages = await Promise.all([...notes, ...scores])
+  pages.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.file.localeCompare(b.file))
   return { pages, assets: files.filter((file) => !isMarkdown(file)) }
 }
 
@@ -54,7 +54,7 @@ export function parseDate(value, file) {
 }
 
 export function pageUrl(file) {
-  return `/${file.replace(/\.md$/, '')}/`
+  return `/${file.replace(/\.md$/, '').replace(SCORE_FILE, '')}/`
 }
 
 export function stripHtml(html) {
@@ -78,17 +78,44 @@ function buildPage(file, source, markdown) {
   const html = renderIcons(markdown.render(body, { file, url }))
   const text = stripHtml(html)
   return {
+    kind: 'note',
     file,
     url,
     title: fields.title,
     date: parseDate(fields.date, file),
     tags: [fields.tags ?? []].flat().filter(Boolean),
-    folder: path.posix.dirname(file) === '.' ? '' : path.posix.dirname(file),
+    folder: folderOf(file),
     html,
     text,
     words: text ? text.split(' ').length : 0,
     description: firstParagraph(html),
   }
+}
+
+function buildScorePage(file, score) {
+  const title = score.title || path.posix.basename(file)
+  const byline = [score.artist, score.album].filter(Boolean).join(' · ')
+  const tracks = score.tracks.length ? ` Tracks: ${score.tracks.join(', ')}.` : ''
+  return {
+    kind: 'score',
+    file,
+    url: pageUrl(file),
+    title,
+    date: null,
+    tags: [],
+    folder: folderOf(file),
+    byline,
+    html: scoreEmbed(encodeURI(`/${file}`)),
+    text: [title, score.subtitle, score.artist, score.album, score.music, score.words, score.tab, ...score.tracks].filter(Boolean).join(' '),
+    words: 0,
+    description: `Guitar Pro score${score.artist ? ` by ${score.artist}` : ''}.${tracks}`,
+  }
+}
+
+function scoreEmbed(href) {
+  const src = escapeAttr(href)
+  const name = escapeHtml(decodeURIComponent(path.posix.basename(href)))
+  return `<div class="score" data-src="${src}"><p class="score-status"><a href="${src}" download><i class="fas fa-download"></i> ${name}</a></p></div>`
 }
 
 function createMarkdown(highlighter, warn) {
@@ -111,7 +138,13 @@ function createMarkdown(highlighter, warn) {
         if (external) attrs.push('target="_blank" rel="noopener noreferrer"')
         return `<a ${attrs.join(' ')}>${this.parser.parseInline(tokens)}</a>`
       },
+      paragraph({ tokens }) {
+        const html = this.parser.parseInline(tokens)
+        const onlyScore = tokens.length === 1 && tokens[0].type === 'image' && SCORE_FILE.test(tokens[0].href)
+        return onlyScore ? `${html}\n` : `<p>${html}</p>\n`
+      },
       image({ href, title, text }) {
+        if (SCORE_FILE.test(href)) return scoreEmbed(resolveLink(href, current))
         const attrs = [`src="${escapeAttr(resolveLink(href, current))}"`, `alt="${escapeAttr(text)}"`, 'loading="lazy"']
         if (title) attrs.push(`title="${escapeAttr(title)}"`)
         return `<img ${attrs.join(' ')}>`
@@ -165,6 +198,15 @@ function loadHighlighter() {
 
 function isMarkdown(file) {
   return file.endsWith('.md')
+}
+
+function isScore(file) {
+  return SCORE_FILE.test(file)
+}
+
+function folderOf(file) {
+  const folder = path.posix.dirname(file)
+  return folder === '.' ? '' : folder
 }
 
 function unquote(value) {

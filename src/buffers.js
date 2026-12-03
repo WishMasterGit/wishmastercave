@@ -1,6 +1,7 @@
 import { el, toast } from './editor.js'
 import { markActive, toggleTree } from './tree.js'
 import { attachLightbox } from './lightbox.js'
+import { mountScores, unmountScores } from './score.js'
 
 const buffers = []
 let current = null
@@ -13,6 +14,7 @@ export function initBuffers() {
     current = initial.url
   }
   attachLightbox(el.output)
+  mountScores(el.output)
   renderTabs()
   document.addEventListener('click', followInternalLink)
   window.addEventListener('popstate', () => open(location.pathname, { push: false }))
@@ -35,7 +37,7 @@ export async function open(url, { push = true } = {}) {
 
 export function print(html) {
   current = null
-  el.output.innerHTML = html
+  setOutput(html)
   el.statusFile.textContent = '[cmd out]'
   el.scroll.scrollTop = 0
   markActive(null)
@@ -50,7 +52,7 @@ export function closeBuffer(url = current) {
   const fallback = buffers.at(-1)
   if (fallback) return open(fallback.url)
   current = null
-  el.output.innerHTML = ''
+  setOutput('')
   el.statusFile.textContent = '[No Name]'
   markActive(null)
   renderTabs()
@@ -78,14 +80,20 @@ function capture(doc, url) {
 
 function show(buffer) {
   current = buffer.found ? buffer.url : null
-  el.output.innerHTML = buffer.html
+  setOutput(buffer.html)
   document.title = buffer.title
   el.statusFile.textContent = buffer.label
   el.scroll.scrollTop = 0
   attachLightbox(el.output)
+  mountScores(el.output)
   markActive(buffer.url)
   renderTabs()
   if (window.innerWidth < 768) toggleTree(false)
+}
+
+function setOutput(html) {
+  unmountScores()
+  el.output.innerHTML = html
 }
 
 function followInternalLink(event) {
@@ -104,7 +112,8 @@ function tabLabel(buffer) {
 }
 
 function tabIcon(buffer) {
-  return buffer.label.endsWith('/') ? 'fas fa-folder-open' : 'fas fa-file-code'
+  if (buffer.label.endsWith('/')) return 'fas fa-folder-open'
+  return /\.(gp|gp3|gp4|gp5|gpx)$/i.test(buffer.label) ? 'fas fa-guitar' : 'fas fa-file-code'
 }
 
 function renderTabs() {

@@ -90,15 +90,17 @@ export default function sitePlugin({ contentDir = 'content' } = {}) {
 export function siteViews(pages) {
   const views = new Map([['/', homeView(site, pages)]])
   for (const folder of folderPaths(pages)) views.set(`/${folder}/`, folderView(folder, site, pages))
+  const owners = new Map()
   for (const page of pages) {
-    if (views.has(page.url)) throw new Error(`${page.file}: ${page.url} is also a folder; rename one of them`)
+    if (owners.has(page.url)) throw new Error(`${page.file}: ${page.url} is also the URL of ${owners.get(page.url)}; rename one of them`)
+    owners.set(page.url, page.file)
     views.set(page.url, postView(page, site, pages))
   }
   return views
 }
 
 function manifest(pages) {
-  return JSON.stringify(pages.map(({ url, file, title, date, tags, folder, words, text }) => ({ url, file, title, date, tags, folder, words, text })))
+  return JSON.stringify(pages.map(({ kind, url, file, title, date, tags, folder, words, text }) => ({ kind, url, file, title, date, tags, folder, words, text })))
 }
 
 function send(res, status, type, body) {
