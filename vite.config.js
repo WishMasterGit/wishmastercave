@@ -11,5 +11,5 @@ export default defineConfig({
     chunkSizeWarningLimit: 1300,
   },
   worker: { format: 'es' },
-  plugins: [sitePlugin()],
+  plugins: [sitePlugin({ contentDir: process.env.CONTENT_DIR })],
 })
